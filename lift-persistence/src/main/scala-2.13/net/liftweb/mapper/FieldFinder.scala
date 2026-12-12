@@ -76,8 +76,9 @@ class FieldFinder[T: ClassTag](metaMapper: AnyRef, logger: common.Logger) {
                 else {
                   // find out if the class name of the actual thing starts
                   // with the name of this class or some superclass...
-                  // basically, is an inner class of this class
-                  getAllSupers(clz).exists(c => inst.getClass.getName.startsWith(c.getName))
+                  // basically, is an inner class of this class.
+                  // The "$" matters: Lender$lent$ also starts with Lend.
+                  getAllSupers(clz).exists(c => inst.getClass.getName.startsWith(c.getName + "$"))
                 }
             }
 

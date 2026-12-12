@@ -39,6 +39,10 @@ class FieldOwnershipSpecs extends Specification {
       Lend.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
     }
 
+    "not adopt a val that holds a field of an entity with a longer name" in {
+      Len.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
+    }
+
     "leave the lending entity's field name intact" in {
       Borrower.mappedFields.map(_.name) // force discovery on both entities
       Lender.mappedFields.map(_.name).toList.sorted must_== List("id", "lent")
@@ -97,6 +101,15 @@ class Lend extends LongKeyedMapper[Lend] with IdPK {
   def lent: Lender.lent.type = Lender.lent
 }
 object Lend extends Lend with LongKeyedMetaMapper[Lend]
+
+// The same, with a val in place of a def. The val has a backing field, which is the
+// shape the Scala 2 field finder accepts before it checks the owner.
+class Len extends LongKeyedMapper[Len] with IdPK {
+  def getSingleton = Len
+  object own extends MappedString(this, 32)
+  val lent = Lender.lent
+}
+object Len extends Len with LongKeyedMetaMapper[Len]
 
 // A trait declaring the field with its general type, implemented by an `object`
 // whose accessor returns the narrower synthetic class. Scala 3 emits a bridge
