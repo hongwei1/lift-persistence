@@ -48,6 +48,13 @@ class FieldOwnershipSpecs extends Specification {
       Lender.mappedFields.map(_.name).toList.sorted must_== List("id", "lent")
     }
 
+    "mark a string field as changed when its first value is the default value" in {
+      val lender = new Lender
+      lender.lent.dirty_? must beFalse
+      lender.lent("")
+      lender.lent.dirty_? must beTrue
+    }
+
     "still discover fields the entity does own" in {
       Lender.mappedFields.map(_.name).toList must contain("lent")
     }

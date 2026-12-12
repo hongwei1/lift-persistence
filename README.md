@@ -47,7 +47,7 @@ available in tags after v1.0.5.
 
 ## Upgrading from v1.0.5 or earlier
 
-Two changes can affect code that uses the library:
+These changes can affect code that uses the library:
 
 - `BaseKeyedMapper` and `BaseLongKeyedMapper` no longer extend `BaseMapper`. They
   require it as a self type instead, because Scala 3 rejects the old form. Entities
@@ -56,6 +56,12 @@ Two changes can affect code that uses the library:
   `trait UuidPK { self: BaseKeyedMapper with BaseMapper => ... }`. A method that
   takes a `BaseKeyedMapper` and uses members of `BaseMapper` needs the parameter
   type `BaseKeyedMapper with BaseMapper`.
+- Code that was compiled against an earlier version must be compiled again. A jar
+  built against v1.0.5 can fail at run time with `NoSuchMethodError`.
+- `FatLazy.defined_?` now says whether the value has been read or set. It always
+  returned `true` before. For a string field this means: when the first value you
+  set is the default value, the field is marked as changed and is written by the
+  next save.
 - On Scala 3 the `manifest` of a field is a `ClassTag`, not a `TypeTag`. It does not
   hold type arguments, so `Box[Long]` and `Box[String]` have equal tags.
 
