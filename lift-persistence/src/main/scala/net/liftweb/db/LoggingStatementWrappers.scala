@@ -355,20 +355,22 @@ object DBLog {
 
     private var paramMap = scala.collection.mutable.Map.empty[Int, Any]
 
-    // utility method to fill in params
+    // Fill in the params. A question mark inside a string literal is text, and one
+    // with no recorded value is left as it is, so writing the log never fails.
     private def paramified : String = {
       val sb = new StringBuilder(500)
-      def substitute (in : String, index : Int): Unit = in.indexOf('?') match {
-        case -1 => 
-	  sb.append(in)
-
-        case j => 
-	  sb.append(in.substring(0,j))
-	  sb.append(paramMap(index))
-	  substitute(in.substring(j + 1), index + 1)
+      var index = 1
+      var inLiteral = false
+      stmt.foreach {
+        case '\'' =>
+          inLiteral = !inLiteral
+          sb.append('\'')
+        case '?' if !inLiteral =>
+          sb.append(paramMap.getOrElse(index, "?"))
+          index += 1
+        case other =>
+          sb.append(other)
       }
-      
-      substitute(stmt, 1)
       sb.toString
     }
 
