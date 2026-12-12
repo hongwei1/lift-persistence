@@ -43,6 +43,10 @@ class FieldOwnershipSpecs extends Specification {
       Len.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
     }
 
+    "not adopt another entity's object field held in a val with a different name" in {
+      Keeper.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
+    }
+
     "find a field whose class is declared next to the entity and starts with its name" in {
       Parcel.mappedFields.map(_.name).toList.sorted must_== List("id", "label")
     }
@@ -121,6 +125,13 @@ class Len extends LongKeyedMapper[Len] with IdPK {
   val lent = Lender.lent
 }
 object Len extends Len with LongKeyedMetaMapper[Len]
+
+class Keeper extends LongKeyedMapper[Keeper] with IdPK {
+  def getSingleton = Keeper
+  object own extends MappedString(this, 32)
+  val kept = Lender.lent
+}
+object Keeper extends Keeper with LongKeyedMetaMapper[Keeper]
 
 // The field's class is not an inner class of the entity, so its name is
 // ParcelLabel and not Parcel$...

@@ -75,6 +75,15 @@ class FieldFinder[T: ClassTag](metaMapper: AnyRef, logger: common.Logger) {
           ownerNames.exists(owner => returned == owner + "$" + meth.getName + "$")
         }
 
+        // A val with no declared type that holds an object field also has the
+        // object's class as its return type. The method has another name, so only
+        // the owner part can be compared: `val kept = Lender.lent` returns
+        // `Lender$lent$`, which is not declared here.
+        def holdsForeignObject(meth: Method): Boolean = {
+          val returned = meth.getReturnType.getName
+          returned.endsWith("$") && !ownerNames.exists(owner => returned.startsWith(owner + "$"))
+        }
+
         def validActualType(meth: Method): Boolean = {
           // Unlike the Scala 2 variant this one must decide without invoking
           // the accessor: Scala 3 compiles mapper `object` fields to lazy
@@ -104,13 +113,15 @@ class FieldFinder[T: ClassTag](metaMapper: AnyRef, logger: common.Logger) {
           // whose initializer fails went missing and the entity still loaded;
           // deciding statically means such a field now survives here and throws
           // where MetaMapper invokes it, failing the whole entity instead of one
-          // column.  And a `val` initialised from another entity's field still
-          // passes: it has a backing field of its own and the declared type says
-          // nothing about which instance it holds.  Both would need the very
-          // invocation this variant exists to avoid.
+          // column.  And a `val` that is declared with a general type and holds
+          // another entity's field still passes, as in
+          // `val kept: MappedString[Lender] = Lender.lent`: it has a backing field
+          // of its own and the declared type says nothing about which instance it
+          // holds.  Both would need the very invocation this variant exists to
+          // avoid.
           typeFilter(meth.getReturnType) &&
             (if (isMagicObject(meth)) ownedHere(meth)
-             else backingFieldNames.contains(meth.getName))
+             else backingFieldNames.contains(meth.getName) && !holdsForeignObject(meth))
         }
 
         c.getDeclaredMethods.toList
