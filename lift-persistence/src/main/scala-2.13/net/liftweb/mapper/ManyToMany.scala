@@ -137,7 +137,9 @@ trait ManyToMany extends BaseKeyedMapper {
 
     def insertAll(n: Int, traversable: IterableOnce[T2]): Unit = {
       val ownedJoins = traversable.iterator.map(own)
-      val n2 = joins.indexWhere(isJoinForChild(children(n)))
+      val current = children
+      // The end of the list has no child to insert before, so add after the last join.
+      val n2 = if (n == current.length) joins.length else joins.indexWhere(isJoinForChild(current(n)))
       val before = joins.take(n2)
       val after = joins.drop(n2)
 

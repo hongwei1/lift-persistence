@@ -53,6 +53,13 @@ class ManyToManySpec extends Specification  {
     person
   }
 
+  def newCompany(name: String): Company = {
+    val c = new Company
+    c.name ()= name
+    c.save
+    c
+  }
+
   "ManyToMany" should {
     "skip broken joins in children" in {
       setupDB
@@ -68,6 +75,27 @@ class ManyToManySpec extends Specification  {
       c.save
       person.companies.insertAll(7, Seq(c))
       person.companies(7).name.get must_== "new"
+    }
+    "insert at the end of the list" in {
+      setupDB
+      val person = createPerson
+      person.companies.insertAll(8, Seq(newCompany("new")))
+      person.companies.length must_== 9
+      person.companies(8).name.get must_== "new"
+    }
+    "insert into an empty list and save it" in {
+      setupDB
+      val person = new Person
+      person.save
+      person.companies.insertAll(0, Seq(newCompany("first"), newCompany("second")))
+      person.save
+      person.companies.refresh
+      person.companies.all.map(_.name.get).sorted must_== List("first", "second")
+    }
+    "refuse an insert past the end of the list" in {
+      setupDB
+      val person = new Person
+      person.companies.insertAll(1, Seq(newCompany("new"))) must throwAn[IndexOutOfBoundsException]
     }
 
 
