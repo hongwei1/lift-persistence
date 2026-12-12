@@ -66,10 +66,9 @@ class TimeHelpersSpec extends Specification with ScalaCheck with TimeAmountsGen 
     "be converted to a date starting from the epoch time, using the date method" in forAllTimeZones {
       3.seconds.after(new Date(0)) must beTrue
     }
-    "be implicitly converted to a Long" in forAllTimeZones {
-      // Named for the conversion, so assert on it: `longToTimeSpan` round-trips
-      // a Long into a TimeSpan and back. Reading .millis off an explicit TimeSpan
-      // compares two Longs and cannot fail for any conversion reason.
+    "be implicitly converted from a Long" in forAllTimeZones {
+      // The type annotation makes the compiler apply `longToTimeSpan`. There is no
+      // conversion in the other direction: read `.millis` to get a Long.
       val fromLong: TimeSpan = 3000L
       fromLong must_== 3.seconds
     }
