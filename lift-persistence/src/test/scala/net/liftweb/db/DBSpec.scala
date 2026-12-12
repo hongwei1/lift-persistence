@@ -131,7 +131,8 @@ class DBSpec extends Specification {
       tryo(lw.apply {
         DB.use(DefaultConnectionIdentifier) { c => DB.exec(c, "more stuff")(_ => ()) }
         DB.use(DefaultConnectionIdentifier) { c =>
-          DB.appendPostTransaction(DefaultConnectionIdentifier, b => recorder.callbacks += b)
+          // The form without a connection name, so that it is tested too.
+          DB.appendPostTransaction(b => recorder.callbacks += b)
           DB.exec(c, "stuff")(_ => throw new RuntimeException("oh no"))
         }
         42
