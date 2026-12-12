@@ -34,19 +34,36 @@ Via [JitPack](https://jitpack.io):
 </repositories>
 
 <dependency>
-  <groupId>com.github.hongwei1.lift-persistence</groupId>
-  <artifactId>lift-persistence_2.12</artifactId>
-  <version>v1.0.0</version>
+  <groupId>com.github.OpenBankProject.lift-persistence</groupId>
+  <artifactId>lift-persistence_2.13</artifactId>
+  <version>TAG</version>
 </dependency>
 ```
 
-Cross-built for Scala 2.12 and 2.13.
+Replace `TAG` with a [tag of this repository](https://github.com/OpenBankProject/lift-persistence/tags).
+The library is built for three Scala versions: use `lift-persistence_2.12`,
+`lift-persistence_2.13` or `lift-persistence_3`. The Scala 3 artifact is
+available in tags after v1.0.5.
+
+## Upgrading from v1.0.5 or earlier
+
+Two changes can affect code that uses the library:
+
+- `BaseKeyedMapper` and `BaseLongKeyedMapper` no longer extend `BaseMapper`. They
+  require it as a self type instead, because Scala 3 rejects the old form. Entities
+  that extend `KeyedMapper` or `LongKeyedMapper` need no change. Your own trait
+  needs `BaseMapper` added, for example
+  `trait UuidPK { self: BaseKeyedMapper with BaseMapper => ... }`. A method that
+  takes a `BaseKeyedMapper` and uses members of `BaseMapper` needs the parameter
+  type `BaseKeyedMapper with BaseMapper`.
+- On Scala 3 the `manifest` of a field is a `ClassTag`, not a `TypeTag`. It does not
+  hold type arguments, so `Box[Long]` and `Box[String]` have equal tags.
 
 ## Project layout
 
 The library lives in the `lift-persistence/` subproject on purpose: JitPack
 names sbt artifacts by module, so the named subproject publishes as
-`com.github.hongwei1.lift-persistence:lift-persistence_<scalaVersion>`.
+`com.github.OpenBankProject.lift-persistence:lift-persistence_<scalaVersion>`.
 A flattened root project would publish under the repository name without
 the Scala version suffix. Do not flatten.
 
