@@ -62,6 +62,9 @@ These changes can affect code that uses the library:
   returned `true` before. For a string field this means: when the first value you
   set is the default value, the field is marked as changed and is written by the
   next save.
+- Scala 3 finds every field that an entity declares as a `val`. Scala 2 ignores a
+  `val` whose class is declared outside the entity, unless the name of that class
+  starts with the entity's name. On Scala 3 such a field becomes a column.
 - On Scala 3 the `manifest` of a field is a `ClassTag`, not a `TypeTag`. It does not
   hold type arguments, so `Box[Long]` and `Box[String]` have equal tags.
 
