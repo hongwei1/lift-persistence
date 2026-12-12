@@ -355,21 +355,41 @@ object DBLog {
 
     private var paramMap = scala.collection.mutable.Map.empty[Int, Any]
 
-    // Fill in the params. A question mark inside a string literal is text, and one
-    // with no recorded value is left as it is, so writing the log never fails.
+    // Fill in the params. A question mark inside a string literal, a quoted name or
+    // a comment is text. One with no recorded value is left as it is, so writing the
+    // log never fails.
     private def paramified : String = {
+      val inSql = 0; val inLiteral = 1; val inName = 2; val inLineComment = 3; val inBlockComment = 4
       val sb = new StringBuilder(500)
+      var state = inSql
       var index = 1
-      var inLiteral = false
-      stmt.foreach {
-        case '\'' =>
-          inLiteral = !inLiteral
-          sb.append('\'')
-        case '?' if !inLiteral =>
+      var i = 0
+      while (i < stmt.length) {
+        val c = stmt.charAt(i)
+        val two = stmt.substring(i, math.min(i + 2, stmt.length))
+        if (state == inSql && c == '?') {
           sb.append(paramMap.getOrElse(index, "?"))
           index += 1
-        case other =>
-          sb.append(other)
+        } else if (state == inSql && (two == "--" || two == "/*")) {
+          state = if (two == "--") inLineComment else inBlockComment
+          sb.append(two)
+          i += 1
+        } else if (state == inBlockComment && two == "*/") {
+          state = inSql
+          sb.append(two)
+          i += 1
+        } else {
+          sb.append(c)
+          state match {
+            case `inSql` if c == '\'' => state = inLiteral
+            case `inSql` if c == '"' => state = inName
+            case `inLiteral` if c == '\'' => state = inSql
+            case `inName` if c == '"' => state = inSql
+            case `inLineComment` if c == '\n' => state = inSql
+            case _ =>
+          }
+        }
+        i += 1
       }
       sb.toString
     }

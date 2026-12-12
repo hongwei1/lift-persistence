@@ -33,6 +33,22 @@ class DBLogSpec extends Specification {
       loggedQuery("SELECT 'it''s?' WHERE 5 = ?", 5) must_== "SELECT 'it''s?' WHERE 5 = 5"
     }
 
+    "leave a question mark inside a block comment as it is" in {
+      loggedQuery("SELECT /* why? */ 1 WHERE 5 = ?", 5) must_== "SELECT /* why? */ 1 WHERE 5 = 5"
+    }
+
+    "leave a question mark inside a line comment as it is" in {
+      loggedQuery("SELECT 1 -- why?\nWHERE 5 = ?", 5) must_== "SELECT 1 -- why?\nWHERE 5 = 5"
+    }
+
+    "leave a question mark inside a quoted name as it is" in {
+      loggedQuery("SELECT 1 AS \"why?\" WHERE 5 = ?", 5) must_== "SELECT 1 AS \"why?\" WHERE 5 = 5"
+    }
+
+    "not take a minus sign or a division for a comment" in {
+      loggedQuery("SELECT 4 - 2, 4 / 2 WHERE 5 = ?", 5) must_== "SELECT 4 - 2, 4 / 2 WHERE 5 = 5"
+    }
+
     "not fail on a question mark that is not a parameter" in {
       loggedQuery("SELECT 1 /* why? */ WHERE 5 = 5") must_== "SELECT 1 /* why? */ WHERE 5 = 5"
     }
