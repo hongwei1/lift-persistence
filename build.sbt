@@ -18,7 +18,7 @@ ThisBuild / libraryDependencies ++= {
   if (scalaBinaryVersion.value == "3")
     Seq(specs2Scala3, specs2MatchersScala3, scalacheckScala3, scalacticScala3, scalatestScala3)
   else
-    Seq(specs2, specs2Matchers, specs2Mock, scalacheck, scalactic, scalatest)
+    Seq(specs2, specs2Matchers, scalacheck, scalactic, scalatest)
 }
 
 ThisBuild / scalacOptions ++= {

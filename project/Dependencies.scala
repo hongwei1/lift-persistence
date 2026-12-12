@@ -49,7 +49,6 @@ object Dependencies {
   lazy val specs2      = "org.specs2"        %% "specs2-core"          % "4.9.4"         % Test
   lazy val scalacheck  = "org.specs2"        %% "specs2-scalacheck"    % specs2.revision % Test
   lazy val specs2Matchers = "org.specs2"     %% "specs2-matcher-extra" % specs2.revision % Test
-  lazy val specs2Mock  = "org.specs2"        %% "specs2-mock"          % specs2.revision % Test
 
   lazy val scalactic       = "org.scalactic"     %% "scalactic"  % "3.1.2"   % Test
   lazy val scalatest       = "org.scalatest"     %% "scalatest"  % "3.1.2"   % Test
