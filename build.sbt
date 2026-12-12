@@ -28,8 +28,8 @@ ThisBuild / scalacOptions ++= {
 
 ThisBuild / pomIncludeRepository := { _ => false }
 ThisBuild / scmInfo := Some(ScmInfo(
-  url("https://github.com/hongwei1/lift-persistence"),
-  "scm:git:https://github.com/hongwei1/lift-persistence.git"
+  url("https://github.com/OpenBankProject/lift-persistence"),
+  "scm:git:https://github.com/OpenBankProject/lift-persistence.git"
 ))
 
 // The library lives in the lift-persistence/ subproject ON PURPOSE.
