@@ -69,8 +69,10 @@ class FieldFinder[T: ClassTag](metaMapper: AnyRef, logger: common.Logger) {
         }
 
         def ownedHere(meth: Method): Boolean = {
+          // Compare the whole name: `Lender$lent$` also starts with `Lend`, so a
+          // prefix would let an entity called Lend adopt Lender's field.
           val returned = meth.getReturnType.getName
-          ownerNames.exists(returned.startsWith)
+          ownerNames.exists(owner => returned == owner + "$" + meth.getName + "$")
         }
 
         def validActualType(meth: Method): Boolean = {

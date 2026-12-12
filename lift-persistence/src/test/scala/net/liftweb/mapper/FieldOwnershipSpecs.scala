@@ -35,6 +35,10 @@ class FieldOwnershipSpecs extends Specification {
       Borrower.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
     }
 
+    "not adopt a field of an entity whose name starts with this entity's name" in {
+      Lend.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
+    }
+
     "leave the lending entity's field name intact" in {
       Borrower.mappedFields.map(_.name) // force discovery on both entities
       Lender.mappedFields.map(_.name).toList.sorted must_== List("id", "lent")
@@ -84,6 +88,15 @@ class Borrower extends LongKeyedMapper[Borrower] with IdPK {
   def lent: Lender.lent.type = Lender.lent
 }
 object Borrower extends Borrower with LongKeyedMetaMapper[Borrower]
+
+// "Lend" is the start of "Lender", so a check that only compares the start of the
+// class name takes Lender$lent$ for a field of Lend.
+class Lend extends LongKeyedMapper[Lend] with IdPK {
+  def getSingleton = Lend
+  object own extends MappedString(this, 32)
+  def lent: Lender.lent.type = Lender.lent
+}
+object Lend extends Lend with LongKeyedMetaMapper[Lend]
 
 // A trait declaring the field with its general type, implemented by an `object`
 // whose accessor returns the narrower synthetic class. Scala 3 emits a bridge
