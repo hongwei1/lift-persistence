@@ -43,6 +43,10 @@ class FieldOwnershipSpecs extends Specification {
       Len.mappedFields.map(_.name).toList.sorted must_== List("id", "own")
     }
 
+    "find a field whose class is declared next to the entity and starts with its name" in {
+      Parcel.mappedFields.map(_.name).toList.sorted must_== List("id", "label")
+    }
+
     "leave the lending entity's field name intact" in {
       Borrower.mappedFields.map(_.name) // force discovery on both entities
       Lender.mappedFields.map(_.name).toList.sorted must_== List("id", "lent")
@@ -117,6 +121,15 @@ class Len extends LongKeyedMapper[Len] with IdPK {
   val lent = Lender.lent
 }
 object Len extends Len with LongKeyedMetaMapper[Len]
+
+// The field's class is not an inner class of the entity, so its name is
+// ParcelLabel and not Parcel$...
+class ParcelLabel[T <: Mapper[T]](owner: T) extends MappedString[T](owner, 32)
+class Parcel extends LongKeyedMapper[Parcel] with IdPK {
+  def getSingleton = Parcel
+  val label = new ParcelLabel[Parcel](this)
+}
+object Parcel extends Parcel with LongKeyedMetaMapper[Parcel]
 
 // A trait declaring the field with its general type, implemented by an `object`
 // whose accessor returns the narrower synthetic class. Scala 3 emits a bridge
